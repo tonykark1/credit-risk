@@ -2,7 +2,7 @@
 
 Does the comparison depend heavily on one lucky split? `robustness.R` evaluates the fixed logistic and tree specifications across 50 stratified random splits of the original 800 development records. Each run fits on 600 records and evaluates on 200. The original 200-record test set is excluded throughout.
 
-Run `analysis.R` to execute this module and all earlier modules. The full project was executed successfully with R 4.6.1; see `results/run_log.txt`. R emitted startup locale warnings, but all modeling and numerical assertions completed.
+Run `analysis.R` to execute this module and all earlier modules. The full project was executed successfully with R 4.6.1. See `results/run_log.txt`. R emitted startup locale warnings, but all modeling and numerical assertions completed.
 
 ![Robustness results](results/robustness.png)
 

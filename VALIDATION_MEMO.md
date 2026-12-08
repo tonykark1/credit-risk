@@ -1,7 +1,7 @@
 # Validation memo
 **Credit Risk Model Validation & Monitoring in R and SQL**  
 **11 October 2026 · Educational portfolio review**  
-**Recommendation: retain as a benchmark; do not deploy for lending.**
+**Recommendation: retain as a benchmark. Do not deploy for lending.**
 
 ## Purpose
 Assess a logistic credit classifier against a shallow decision tree and constant-score baseline. Training, validation, and test samples separate fitting, selection, and evaluation. This is an author-prepared assessment, not independent validation or regulatory approval.
@@ -23,7 +23,7 @@ Assess a logistic credit classifier against a shallow decision tree and constant
 
 **Decision use:** costs and profile shifts are illustrative. Confirm business costs, operational capacity, and calibration before selecting a policy.
 
-**Governance:** explanations are associative; excluding demographics does not establish fairness. Review proxies, fairness, lineage, and implementation. Assign monitoring ownership and escalation criteria.
+**Governance:** explanations are associative. Excluding demographics does not establish fairness. Review proxies, fairness, lineage, and implementation. Assign monitoring ownership and escalation criteria.
 
 ## Conclusion and reproduction
-Keep the logistic model as the educational benchmark. No monetary-loss, regulatory-compliance, or deployment-readiness claim is supported. Run `Rscript analysis.R` followed by `python run_sql_checks.py`. R performs modeling; Python's standard-library SQLite driver executes the SQL files. See `results/run_log.txt` and `results/sql_execution.json`. Built with AI assistance; no employer affiliation.
+Keep the logistic model as the educational benchmark. No monetary-loss, regulatory-compliance, or deployment-readiness claim is supported. Run `Rscript analysis.R` followed by `python run_sql_checks.py`. R performs modeling. Python's standard-library SQLite driver executes the SQL files. See `results/run_log.txt` and `results/sql_execution.json`. Built with AI assistance. No employer affiliation.

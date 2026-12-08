@@ -6,7 +6,7 @@
 
 **Start here:** [validation memo](VALIDATION_MEMO.md) · [visual report](report.html) · [executed SQL controls](SQL_CONTROLS.md).
 
-**Finding:** test AUC **0.750**, Brier **0.1757** versus **0.2100** baseline. The policy catches **80% of bad credits** while flagging **46.4% of good credits**. **Recommendation:** retain as an educational benchmark; unsuitable for lending deployment. Historical oversampled data do not establish population default probabilities.
+**Finding:** test AUC **0.750**, Brier **0.1757** versus **0.2100** baseline. The policy catches **80% of bad credits** while flagging **46.4% of good credits**. **Recommendation:** retain as an educational benchmark. Unsuitable for lending deployment. Historical oversampled data do not establish population default probabilities.
 
 A reproducible financial-risk portfolio project using public historical records, logistic regression, a shallow decision-tree challenger, and separate training, validation, and test sets. Built with AI assistance. All analysis and graphics run in R.
 
@@ -20,7 +20,7 @@ Open `credit-risk-r.Rproj` in RStudio, open `analysis.R`, and click **Source**. 
 source("analysis.R")
 ```
 
-Terminal alternative: `Rscript analysis.R`. Uses base R and `rpart`, which normally ships with R. If absent, run `install.packages("rpart")`. Data and completed results are bundled, so no download is needed. Tested with R 4.6.1; exact environment recorded in `results/sessionInfo.txt`.
+Terminal alternative: `Rscript analysis.R`. Uses base R and `rpart`, which normally ships with R. If absent, run `install.packages("rpart")`. Data and completed results are bundled, so no download is needed. Tested with R 4.6.1. Exact environment recorded in `results/sessionInfo.txt`.
 
 ## What makes this a risk project
 
@@ -53,15 +53,15 @@ The model catches **80%** of bad-credit cases while flagging **46.4%** of good-c
 
 ## Modeling choices
 
-Eight pre-specified predictors keep the project compact: checking-account status, duration, log transformed amount, credit history, savings, employment duration, installment category, and other installment plans. Categorical codes are converted to factors using the source codebook; they are not treated as arbitrary continuous numbers. `bad = 1 - kredit` makes bad credit the positive class.
+Eight pre-specified predictors keep the project compact: checking-account status, duration, log transformed amount, credit history, savings, employment duration, installment category, and other installment plans. Categorical codes are converted to factors using the source codebook. They are not treated as arbitrary continuous numbers. `bad = 1 - kredit` makes bad credit the positive class.
 
-The tree has fixed depth 3, complexity parameter 0.01, and minimum split size 40. The logistic model uses R's binomial `glm`. The training models are retained without refitting after validation, so the chosen threshold applies to the same fitted model. The threshold grid is 0.05–0.95 in 0.01 increments; ties select the lowest threshold. Equal-count calibration groups contain 40 test records each; tied scores are assigned by row order.
+The tree has fixed depth 3, complexity parameter 0.01, and minimum split size 40. The logistic model uses R's binomial `glm`. The training models are retained without refitting after validation, so the chosen threshold applies to the same fitted model. The threshold grid is 0.05–0.95 in 0.01 increments. Ties select the lowest threshold. Equal-count calibration groups contain 40 test records each. Tied scores are assigned by row order.
 
 Age, combined personal-status/sex, and foreign-worker fields are omitted. This choice does **not** establish fairness: remaining predictors can be proxies, and no fairness audit is claimed.
 
 ## Data provenance
 
-Source: [UCI South German Credit](https://archive.ics.uci.edu/dataset/573/south+german+credit+update), DOI [10.24432/C5QG88](https://doi.org/10.24432/C5QG88), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved 11 October 2026. The 1,000 records contain 700 good and 300 bad credits from 1973–1975; bad credits were oversampled. The dataset supplies corrected coding information. Original data and codebook are preserved in `data/`; transformations occur in `analysis.R`. The source amount is transformed and cannot support a defensible euro loss estimate. The label concerns contract compliance, not a documented 12-month default horizon.
+Source: [UCI South German Credit](https://archive.ics.uci.edu/dataset/573/south+german+credit+update), DOI [10.24432/C5QG88](https://doi.org/10.24432/C5QG88), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved 11 October 2026. The 1,000 records contain 700 good and 300 bad credits from 1973–1975. Bad credits were oversampled. The dataset supplies corrected coding information. Original data and codebook are preserved in `data/`; transformations occur in `analysis.R`. The source amount is transformed and cannot support a defensible euro loss estimate. The label concerns contract compliance, not a documented 12-month default horizon.
 
 ## Limitations worth discussing
 
@@ -71,7 +71,7 @@ Historical data, outcome-dependent sampling, only 200 test observations, and a s
 
 ### Added: decision-cost sensitivity
 
-`decision_sensitivity.R` explores five assumed error-cost ratios using validation data only. Review share rises from **13.5% at 1:1** to **97% at 10:1**, illustrating the operational consequences of cost assumptions. See [the decision brief](DECISION_SENSITIVITY.md). These optimized validation metrics are descriptive; original test results and the saved 0.22 threshold are unchanged.
+`decision_sensitivity.R` explores five assumed error-cost ratios using validation data only. Review share rises from **13.5% at 1:1** to **97% at 10:1**, illustrating the operational consequences of cost assumptions. See [the decision brief](DECISION_SENSITIVITY.md). These optimized validation metrics are descriptive. Original test results and the saved 0.22 threshold are unchanged.
 
 ### Added: repeated-split robustness
 
@@ -79,11 +79,11 @@ Historical data, outcome-dependent sampling, only 200 test observations, and a s
 
 ### Added: model explainability
 
-`explainability.R` ranks feature reliance using 50 validation permutations per predictor and reconstructs an example score from exact additive log-odds contributions. Checking-account status and duration lead the ranking. See [the explanation brief](EXPLAINABILITY.md) and [shareable graphic](results/explainability.png). This is descriptive model explanation, not causal analysis; the model and decision threshold remain frozen.
+`explainability.R` ranks feature reliance using 50 validation permutations per predictor and reconstructs an example score from exact additive log-odds contributions. Checking-account status and duration lead the ranking. See [the explanation brief](EXPLAINABILITY.md) and [shareable graphic](results/explainability.png). This is descriptive model explanation, not causal analysis. The model and decision threshold remain frozen.
 
 ### Added: model monitoring
 
-`analysis.R` now also runs `monitoring.R`: frozen training-score bins, Population Stability Index (PSI), and an illustrative profile-shift sensitivity. Held-out PSI is **0.027**; scenario PSI is **0.720**, above a simulated review threshold of **0.085**. This demonstrates distribution monitoring, not observed temporal drift or proven accuracy deterioration. See [the monitoring brief](MONITORING.md) and [monitoring graphic](results/monitoring.png).
+`analysis.R` now also runs `monitoring.R`: frozen training-score bins, Population Stability Index (PSI), and an illustrative profile-shift sensitivity. Held-out PSI is **0.027**. Scenario PSI is **0.720**, above a simulated review threshold of **0.085**. This demonstrates distribution monitoring, not observed temporal drift or proven accuracy deterioration. See [the monitoring brief](MONITORING.md) and [monitoring graphic](results/monitoring.png).
 
 - `analysis.R`: complete analysis and numerical assertions.
 - `results/project_summary.png`: ready-to-post graphic generated in R.

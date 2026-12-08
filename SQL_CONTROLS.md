@@ -4,7 +4,7 @@ Run `python run_sql_checks.py` after `analysis.R` (Python 3.10+; no packages nee
 
 All 12 controls passed: source count, source-row ID uniqueness, missing values, category domains, positive numeric values, outcome counts, split-ID uniqueness, split names, matching in both directions, split sizes, and split outcome balance.
 
-Five fault-injection tests verified detection of a null amount, invalid category, negative duration, duplicate split ID, and missing split assignment. Each transaction is rolled back; source files never change. The script exits nonzero on control failure.
+Five fault-injection tests verified detection of a null amount, invalid category, negative duration, duplicate split ID, and missing split assignment. Each transaction is rolled back. Source files never change. The script exits nonzero on control failure.
 
 Outputs: `results/sql_quality_checks.csv`, `results/sql_portfolio_profile.csv`, and `results/sql_execution.json` (source SHA-256, SQLite version, and test outcomes).
 

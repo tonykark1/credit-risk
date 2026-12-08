@@ -22,11 +22,11 @@ Shuffling can create unrealistic combinations when predictors are correlated, so
 
 The example is selected by a fixed rule: the lowest original row ID in the test set, which is row 1. It is not selected for an impressive explanation or correct outcome.
 
-R's `predict.glm(type = "terms")` provides contributions centered on the training design matrix. The reference log odds are **−1.2047**, corresponding to a **23.1% reference score**. Adding all feature contributions gives **0.3317 log odds**; applying the logistic function gives the example's **58.2% score**.
+R's `predict.glm(type = "terms")` provides contributions centered on the training design matrix. The reference log odds are **−1.2047**, corresponding to a **23.1% reference score**. Adding all feature contributions gives **0.3317 log odds**. Applying the logistic function gives the example's **58.2% score**.
 
 `score = plogis(reference_log_odds + sum(feature_contributions))`
 
-Positive bars increase modeled log odds relative to the reference; negative bars reduce them. Bars are **not percentage-point probability changes**. The reference is the model evaluated at mean training design values, potentially a fractional combination of categories; it is not an actual borrower or the average predicted probability. This is an exact additive logistic decomposition, not SHAP, a causal explanation, or an approved adverse-action reason system.
+Positive bars increase modeled log odds relative to the reference. Negative bars reduce them. Bars are **not percentage-point probability changes**. The reference is the model evaluated at mean training design values, potentially a fractional combination of categories. It is not an actual borrower or the average predicted probability. This is an exact additive logistic decomposition, not SHAP, a causal explanation, or an approved adverse-action reason system.
 
 The scores remain conditional on the oversampled historical dataset and are not population default probabilities. No borrower identity is included.
 

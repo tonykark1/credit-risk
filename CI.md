@@ -14,7 +14,7 @@ Replace `OWNER` and `REPOSITORY` in this badge template, then paste it below the
 [![Validate R and SQL](https://github.com/OWNER/REPOSITORY/actions/workflows/validate.yml/badge.svg)](https://github.com/OWNER/REPOSITORY/actions/workflows/validate.yml)
 ```
 
-The badge reports actual GitHub status. No repository URL was supplied, so no live badge or hosted run is claimed. The workflow and its local runner have been prepared; a local pass is not evidence of a GitHub-hosted pass.
+The badge reports actual GitHub status. No repository URL was supplied, so no live badge or hosted run is claimed. The workflow and its local runner have been prepared. A local pass is not evidence of a GitHub-hosted pass.
 
 ## Local equivalent
 
@@ -22,6 +22,6 @@ The badge reports actual GitHub status. No repository URL was supplied, so no li
 python ci/run_checks.py
 ```
 
-If Rscript is not on PATH, pass `--rscript` with its full executable path. Logs and fresh outputs appear in `ci-results/`, which is excluded from Git. The job uses release R and the available `rpart` version; this checks current compatibility, not bit-for-bit environment locking. Run-specific versions are recorded in the generated `sessionInfo.txt` and SQL execution metadata.
+If Rscript is not on PATH, pass `--rscript` with its full executable path. Logs and fresh outputs appear in `ci-results/`, which is excluded from Git. The job uses release R and the available `rpart` version. This checks current compatibility, not bit-for-bit environment locking. Run-specific versions are recorded in the generated `sessionInfo.txt` and SQL execution metadata.
 
 Action references: [R setup](https://github.com/r-lib/actions), [Python setup](https://github.com/actions/setup-python).
