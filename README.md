@@ -24,7 +24,7 @@ Terminal alternative: `Rscript analysis.R`. Uses base R and `rpart`, which norma
 
 ## What makes this a risk project
 
-- **Executed SQL controls:** run `python run_sql_checks.py` after the R analysis. All 12 controls and five injected-fault tests passed. Uses Python 3.10+ and its standard-library SQLite driver, with no extra packages. SQL source is in `sql/`; modeling stays in R.
+- **Executed SQL controls:** run `python run_sql_checks.py` after the R analysis. All 12 controls and five injected-fault tests passed. Uses Python 3.10+ and its standard-library SQLite driver, with no extra packages. SQL source is in `sql/`. Modeling stays in R.
 
 - **Honest data treatment:** scores describe the sampled dataset, not population default probabilities.
 - **Leakage-aware evaluation:** 600 training / 200 validation / 200 test records, stratified by outcome. Neither model selection nor threshold choice uses test results.
@@ -61,7 +61,7 @@ Age, combined personal-status/sex, and foreign-worker fields are omitted. This c
 
 ## Data provenance
 
-Source: [UCI South German Credit](https://archive.ics.uci.edu/dataset/573/south+german+credit+update), DOI [10.24432/C5QG88](https://doi.org/10.24432/C5QG88), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved 11 October 2026. The 1,000 records contain 700 good and 300 bad credits from 1973–1975. Bad credits were oversampled. The dataset supplies corrected coding information. Original data and codebook are preserved in `data/`; transformations occur in `analysis.R`. The source amount is transformed and cannot support a defensible euro loss estimate. The label concerns contract compliance, not a documented 12-month default horizon.
+Source: [UCI South German Credit](https://archive.ics.uci.edu/dataset/573/south+german+credit+update), DOI [10.24432/C5QG88](https://doi.org/10.24432/C5QG88), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved 11 October 2026. The 1,000 records contain 700 good and 300 bad credits from 1973–1975. Bad credits were oversampled. The dataset supplies corrected coding information. Original data and codebook are preserved in `data/`. Transformations occur in `analysis.R`. The source amount is transformed and cannot support a defensible euro loss estimate. The label concerns contract compliance, not a documented 12-month default horizon.
 
 ## Limitations worth discussing
 
