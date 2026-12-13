@@ -90,4 +90,8 @@ Historical data, outcome-dependent sampling, only 200 test observations and a si
 
 `analysis.R` also writes `results/models.rds` (fitted models and the chosen threshold), which is regenerated on each run and not committed. Each script checks its own results with `stopifnot` assertions, covering source dimensions and label counts, convergence, disjoint splits, metric behaviour on known examples, valid predictions and complete result counts.
 
+## License
+
+Code is released under the [MIT License](LICENSE). The data are from UCI under CC BY 4.0, as credited above.
+
 Built with AI assistance. No employer affiliation is implied.
