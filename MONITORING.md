@@ -1,6 +1,6 @@
 # Model monitoring: from validation to ongoing review
 
-## Why this addition fits the role
+## Purpose
 
 Model monitoring supports the model-risk-management lifecycle by detecting changes in the distribution of model scores and documenting when to investigate. This module is an educational portfolio example, not a regulatory implementation.
 
