@@ -1,38 +1,16 @@
-# Credit Risk Model Validation & Monitoring in R and SQL
+# Credit Risk Model Validation and Monitoring in R and SQL
 
 [![Validate R and SQL](https://github.com/tonykark1/credit-risk/actions/workflows/validate.yml/badge.svg)](https://github.com/tonykark1/credit-risk/actions/workflows/validate.yml)
 
-**Can a compact credit model rank risk, and what does its decision threshold cost?**
+This project asks whether a compact credit model can rank risk on a public historical dataset, and what its decision threshold costs. It fits a logistic regression and a shallow decision-tree challenger on the UCI South German Credit data, selects between them on a validation set, evaluates once on a held-out test set, and then adds monitoring, explainability, repeated-split robustness, decision-cost sensitivity and executed SQL data controls. All modeling and graphics are in R. The SQL controls run through Python's standard-library SQLite driver.
 
-**Start here:** [validation memo](VALIDATION_MEMO.md) · [visual report](report.html) · [executed SQL controls](SQL_CONTROLS.md).
-
-**Finding:** test AUC **0.750**, Brier **0.1757** versus **0.2100** baseline. The policy catches **80% of bad credits** while flagging **46.4% of good credits**. **Recommendation:** retain as an educational benchmark. Unsuitable for lending deployment. Historical oversampled data do not establish population default probabilities.
-
-A reproducible financial-risk portfolio project using public historical records, logistic regression, a shallow decision-tree challenger, and separate training, validation, and test sets. Built with AI assistance. All analysis and graphics run in R.
+On the 200-record test set the selected logistic model has AUC 0.750 (conditional bootstrap 95% interval 0.673–0.817) and Brier score 0.1757, against 0.2100 for a constant-score baseline. At the threshold chosen on validation data under an assumed 5:1 cost ratio, it flags 48 of 60 bad credits (80%) and 65 of 140 good credits (46.4%). The model is suitable as an educational benchmark, not for lending decisions: the data are historical and oversampled for bad credits, so scores are not population default probabilities.
 
 ![Results](results/project_summary.png)
 
-## Run
+Further reading: the [validation memo](VALIDATION_MEMO.md), a [one-page results brief](report.html) (open locally in a browser) and the [executed SQL controls](SQL_CONTROLS.md).
 
-Open `credit-risk-r.Rproj` in RStudio, open `analysis.R`, and click **Source**. Or, from the project folder:
-
-```r
-source("analysis.R")
-```
-
-Terminal alternative: `Rscript analysis.R`. Uses base R and `rpart`, which normally ships with R. If absent, run `install.packages("rpart")`. Data and completed results are bundled, so no download is needed. Tested with R 4.6.1. Exact environment recorded in `results/sessionInfo.txt`.
-
-## What makes this a risk project
-
-- **Executed SQL controls:** run `python run_sql_checks.py` after the R analysis. All 12 controls and five injected-fault tests passed. Uses Python 3.10+ and its standard-library SQLite driver, with no extra packages. SQL source is in `sql/`. Modeling stays in R.
-
-- **Honest data treatment:** scores describe the sampled dataset, not population default probabilities.
-- **Leakage-aware evaluation:** 600 training / 200 validation / 200 test records, stratified by outcome. Neither model selection nor threshold choice uses test results.
-- **Interpretable benchmark and challenger:** logistic regression versus a depth-three decision tree, plus a constant-score baseline.
-- **Uncertainty:** 1,000 test-set bootstrap resamples give a conditional AUC interval.
-- **Decision trade-offs:** an explicit assumed 5:1 cost for missed bad credits versus wrongly flagged good credits, with threshold chosen on validation data.
-
-## Verified results
+## Results
 
 | Model | Validation Brier | Test AUC | Test Brier |
 |---|---:|---:|---:|
@@ -40,58 +18,76 @@ Terminal alternative: `Rscript analysis.R`. Uses base R and `rpart`, which norma
 | Shallow decision tree | 0.1946 | 0.672 | 0.1966 |
 | Constant 30% score | 0.2100 | 0.500 | 0.2100 |
 
-Logistic regression was selected by validation Brier score. Its test AUC bootstrap 95% interval is **0.673–0.817**, and its Brier score is 16.3% below the baseline. This is one split, not evidence of a statistically significant superiority across populations.
+Logistic regression was selected by validation Brier score before the test set was scored. Its test Brier score is 16.3% below the baseline. This is one split of a small sample and is not evidence of superiority across populations.
 
-At the validation-selected threshold of **0.22**:
+Confusion matrix on the test set at the validation-selected threshold of 0.22:
 
 | Test outcome | Not flagged | Flagged |
 |---|---:|---:|
 | Good credit | 75 | 65 |
 | Bad credit | 12 | 48 |
 
-The model catches **80%** of bad-credit cases while flagging **46.4%** of good-credit cases. Assumed test cost is **125 units**, versus 140 for flagging everyone and 300 for flagging nobody. These are illustrative cost units, not euros or projected savings. The threshold is specific to this sample and cost assumption.
+With a missed bad credit costing 5 units and a flagged good credit costing 1, the test cost is 125 units, against 140 for flagging everyone and 300 for flagging nobody. These are illustrative relative units, not euros or projected savings, and the threshold is specific to this sample and cost assumption.
 
-## Modeling choices
+## How to run
 
-Eight pre-specified predictors keep the project compact: checking-account status, duration, log transformed amount, credit history, savings, employment duration, installment category, and other installment plans. Categorical codes are converted to factors using the source codebook. They are not treated as arbitrary continuous numbers. `bad = 1 - kredit` makes bad credit the positive class.
+Requirements: R (tested with 4.6.1) with the `rpart` package, which ships with standard R installations, and Python 3.10 or later for the SQL controls (standard library only). Data and completed results are bundled, so nothing needs downloading.
 
-The tree has fixed depth 3, complexity parameter 0.01, and minimum split size 40. The logistic model uses R's binomial `glm`. The training models are retained without refitting after validation, so the chosen threshold applies to the same fitted model. The threshold grid is 0.05–0.95 in 0.01 increments. Ties select the lowest threshold. Equal-count calibration groups contain 40 test records each. Tied scores are assigned by row order.
+From the project folder:
 
-Age, combined personal-status/sex, and foreign-worker fields are omitted. This choice does **not** establish fairness: remaining predictors can be proxies, and no fairness audit is claimed.
+```
+Rscript analysis.R
+python run_sql_checks.py
+```
 
-## Data provenance
+`analysis.R` is the entry point. It fits and evaluates the models, writes everything to `results/`, and then sources `monitoring.R`, `explainability.R`, `robustness.R` and `decision_sensitivity.R`. In RStudio, open `credit-risk-r.Rproj` and source `analysis.R`. `run_sql_checks.py` reads the split manifest that `analysis.R` writes, so run it second. The whole pipeline takes well under a minute.
 
-Source: [UCI South German Credit](https://archive.ics.uci.edu/dataset/573/south+german+credit+update), DOI [10.24432/C5QG88](https://doi.org/10.24432/C5QG88), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved 11 October 2026. The 1,000 records contain 700 good and 300 bad credits from 1973–1975. Bad credits were oversampled. The dataset supplies corrected coding information. Original data and codebook are preserved in `data/`. Transformations occur in `analysis.R`. The source amount is transformed and cannot support a defensible euro loss estimate. The label concerns contract compliance, not a documented 12-month default horizon.
+`python ci/run_checks.py` repeats both steps in a fresh temporary folder that contains only scripts, raw data and SQL, then verifies the outputs. The same check runs on GitHub Actions (see [CI.md](CI.md)). Rerunning from a clean copy reproduces every committed CSV in `results/` exactly.
 
-## Limitations worth discussing
+## Method
 
-Historical data, outcome-dependent sampling, only 200 test observations, and a single split limit generalization. Sample calibration does not establish population PD calibration. The bootstrap interval conditions on the fitted model and does not capture training or model-selection uncertainty. No temporal validation, causal interpretation, population correction, deployment, or regulatory compliance is claimed. A current representative dataset, time-based validation, repeated training evaluation, calibration review, and justified decision costs would be needed for a serious next version.
+Data are split 600 / 200 / 200 into training, validation and test sets, stratified by outcome with a fixed seed. Neither model selection nor threshold choice uses the test set.
 
-## Repository map
+Eight pre-specified predictors keep the model compact: checking-account status, duration, log loan amount, credit history, savings, employment duration, installment category and other installment plans. Categorical codes are converted to factors using the source codebook rather than treated as continuous numbers, and `bad = 1 - kredit` makes bad credit the positive class. The logistic model is R's binomial `glm`. The tree has maximum depth 3, complexity parameter 0.01 and minimum split size 40. Models are fitted on the training set only and are not refitted after validation, so the chosen threshold applies to the same fitted model.
 
-### Added: decision-cost sensitivity
+The threshold minimises the assumed 5:1 cost on the validation set over a grid from 0.05 to 0.95 in steps of 0.01, with ties going to the lowest threshold. The AUC interval comes from 1,000 bootstrap resamples of the test set, holding the fitted model fixed. Calibration is summarised in five equal-count groups of 40 test records, with tied scores assigned by row order.
 
-`decision_sensitivity.R` explores five assumed error-cost ratios using validation data only. Review share rises from **13.5% at 1:1** to **97% at 10:1**, illustrating the operational consequences of cost assumptions. See [the decision brief](DECISION_SENSITIVITY.md). These optimized validation metrics are descriptive. Original test results and the saved 0.22 threshold are unchanged.
+Age, the combined personal-status/sex field and the foreign-worker field are omitted. This does not establish fairness: remaining predictors can act as proxies, and no fairness audit is claimed.
 
-### Added: repeated-split robustness
+## Further analyses
 
-`robustness.R` runs 50 stratified splits of the 800 development records, excluding the original test set. Logistic regression achieves mean validation AUC **0.754** and beats the tree on Brier in **48/50** runs. Overlapping splits make this a descriptive sensitivity check, not an independent significance test. See [robustness results](ROBUSTNESS.md) and [full execution log](results/run_log.txt). Running `analysis.R` executes all modules automatically.
+Each module has its own write-up with methods, results and limitations.
 
-### Added: model explainability
+[Repeated-split robustness](ROBUSTNESS.md). `robustness.R` refits both fixed specifications on 50 stratified 600/200 splits of the 800 development records, excluding the original test set. Logistic regression has mean validation AUC 0.754 and a lower Brier score than the tree in 48 of 50 paired runs. The splits overlap, so this is a descriptive sensitivity check, not a significance test.
 
-`explainability.R` ranks feature reliance using 50 validation permutations per predictor and reconstructs an example score from exact additive log-odds contributions. Checking-account status and duration lead the ranking. See [the explanation brief](EXPLAINABILITY.md) and [shareable graphic](results/explainability.png). This is descriptive model explanation, not causal analysis. The model and decision threshold remain frozen.
+[Decision-cost sensitivity](DECISION_SENSITIVITY.md). `decision_sensitivity.R` re-optimises the threshold on validation data for cost ratios from 1:1 to 20:1. The share of records sent to review rises from 13.5% at 1:1 to 97% at 10:1. The selected thresholds and their metrics are measured on the same validation sample, so they are descriptive.
 
-### Added: model monitoring
+[Explainability](EXPLAINABILITY.md). `explainability.R` ranks predictors by the increase in validation Brier score over 50 permutations each, and decomposes one test-set score exactly into additive log-odds contributions. Checking-account status and duration lead the ranking. This describes the model's associations, not causes.
 
-`analysis.R` now also runs `monitoring.R`: frozen training-score bins, Population Stability Index (PSI), and an illustrative profile-shift sensitivity. Held-out PSI is **0.027**. Scenario PSI is **0.720**, above a simulated review threshold of **0.085**. This demonstrates distribution monitoring, not observed temporal drift or proven accuracy deterioration. See [the monitoring brief](MONITORING.md) and [monitoring graphic](results/monitoring.png).
+[Monitoring](MONITORING.md). `monitoring.R` freezes ten bins on training scores and computes the Population Stability Index. Held-out PSI is 0.027. A designed shift in borrower profiles gives PSI 0.720, above an illustrative review threshold of 0.085 taken from the 95th percentile of simulated PSI values. This demonstrates distribution monitoring, not observed temporal drift.
 
-- `analysis.R`: complete analysis and numerical assertions.
-- `results/project_summary.png`: ready-to-post graphic generated in R.
-- `results/test_metrics.csv`, `validation_metrics.csv`: separate scorecards.
-- `results/test_predictions.csv`, `split_manifest.csv`: auditable outcomes and splits.
-- `results/logistic_odds_ratios.csv`: estimates and approximate Wald intervals.
-- `results/models.rds`: fitted models and chosen threshold.
-- `report.html`: readable local results brief (open in a browser).
+[SQL controls](SQL_CONTROLS.md). `run_sql_checks.py` loads the raw data and split manifest into in-memory SQLite and runs 12 data-quality and split-integrity controls from `sql/`, plus five fault-injection tests confirming that the controls detect deliberately introduced errors. All pass.
 
-Checks verify source dimensions and label counts, convergence, disjoint splits, metric behavior on known examples, valid predictions, and complete result counts. No employer affiliation is implied.
+## Data
 
+Source: [UCI South German Credit](https://archive.ics.uci.edu/dataset/573/south+german+credit+update), DOI [10.24432/C5QG88](https://doi.org/10.24432/C5QG88), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), retrieved 11 October 2026. The 1,000 records contain 700 good and 300 bad credits from 1973–1975, with bad credits oversampled. This version of the dataset supplies corrected coding information. The original data file, codebook and the source's own reader script (`data/read_SouthGermanCredit.R`, kept unmodified and not used by the pipeline) are in `data/`. All transformations happen in `analysis.R`. The source amount variable is transformed and cannot support a euro loss estimate, and the label concerns contract compliance rather than a documented 12-month default horizon.
+
+## Limitations
+
+Historical data, outcome-dependent sampling, only 200 test observations and a single split limit generalisation. Calibration on this sample does not establish population PD calibration. The bootstrap interval conditions on the fitted model and does not capture training or model-selection uncertainty. No temporal validation, causal interpretation, population correction, deployment readiness or regulatory compliance is claimed. A serious next version would need a current representative dataset, out-of-time validation, repeated training evaluation, a calibration review and justified decision costs.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `analysis.R` | Entry point: data preparation, models, evaluation, assertions, main figure |
+| `robustness.R`, `decision_sensitivity.R`, `explainability.R`, `monitoring.R` | Further analyses, sourced by `analysis.R` |
+| `run_sql_checks.py`, `sql/` | Executed SQL data controls |
+| `ci/run_checks.py`, `.github/workflows/validate.yml` | Clean-folder reproduction check, locally and on GitHub Actions |
+| `data/` | Raw data and codebook as distributed by UCI |
+| `results/` | Committed outputs: metrics, predictions, split manifest, odds ratios, figures, run log and session info |
+| `*.md`, `report.html` | Validation memo and per-module write-ups |
+
+`analysis.R` also writes `results/models.rds` (fitted models and the chosen threshold), which is regenerated on each run and not committed. Each script checks its own results with `stopifnot` assertions, covering source dimensions and label counts, convergence, disjoint splits, metric behaviour on known examples, valid predictions and complete result counts.
+
+Built with AI assistance. No employer affiliation is implied.
