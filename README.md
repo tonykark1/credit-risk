@@ -10,6 +10,40 @@ On the 200-record test set the selected logistic model has AUC 0.750 (conditiona
 
 Further reading: the [validation memo](VALIDATION_MEMO.md), a [one-page results brief](report.html) (open locally in a browser) and the [executed SQL controls](SQL_CONTROLS.md).
 
+## Quick start
+
+Data are bundled, and the pipeline needs only base R with `rpart`. It runs in about two seconds:
+
+```
+Rscript analysis.R
+```
+
+The first lines of output are the headline test results:
+
+```text
+Selected model: Logistic
+Test AUC: 0.750 (bootstrap 95%: 0.673 - 0.817)
+Test Brier: 0.1757; baseline: 0.2100
+Validation-selected threshold: 0.22; assumed FN:FP cost = 5:1
+Test cost units: 125; flag nobody: 300; flag everybody: 140
+Bad credits flagged: 48 of 60; good credits flagged: 65 of 140
+All numerical checks passed.
+```
+
+The monitoring, explainability, robustness and decision-cost checks follow, then `python run_sql_checks.py` runs the SQL controls. See [How to run](#how-to-run).
+
+## Validation findings
+
+Scope: an educational benchmark on a public historical dataset. It is not a lending model. The [validation memo](VALIDATION_MEMO.md) and [Limitations](#limitations) give the detail.
+
+| ID | Area | Finding | Severity | Status | Evidence |
+|---|---|---|---|---|---|
+| F1 | Population | The data are historical and oversampled for bad credits, so scores are not population default probabilities and there is no defined 12-month outcome. | High | Open, accepted. No PD calibration claim is made. | [VALIDATION_MEMO.md](VALIDATION_MEMO.md) |
+| F2 | Validation design | There is one 200-record test split and no out-of-time or external validation. | High | Mitigated in part. 50 repeated development splits show a lower logistic Brier score in 48 of them. | `results/robustness_summary.csv`, [ROBUSTNESS.md](ROBUSTNESS.md) |
+| F3 | Decision use | The 5:1 cost ratio and the profile shifts are illustrative assumptions. | Medium | Open, accepted. Sensitivity to the cost ratio is reported. | `results/decision_sensitivity.csv`, [DECISION_SENSITIVITY.md](DECISION_SENSITIVITY.md) |
+| F4 | Governance | Explanations are associative, and excluding demographic variables does not establish fairness. | Medium | Open, accepted. | [EXPLAINABILITY.md](EXPLAINABILITY.md) |
+| F5 | Data controls | Twelve SQL data checks and five fault-injection tests run on every CI build. | Low | Mitigated. All pass. | [SQL_CONTROLS.md](SQL_CONTROLS.md), `results/sql_quality_checks.csv` |
+
 ## Results
 
 | Model | Validation Brier | Test AUC | Test Brier |
