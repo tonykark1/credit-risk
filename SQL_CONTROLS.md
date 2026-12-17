@@ -1,6 +1,6 @@
 # Executed SQL controls
 
-Run `python run_sql_checks.py` after `analysis.R` (Python 3.10+; no packages needed). It loads bundled data and the R split manifest into an in-memory SQLite database and executes `sql/quality_checks.sql` and `sql/portfolio_profile.sql`. Modeling remains in R.
+Run `python run_sql_checks.py` after `analysis.R` (Python 3.10+, no packages needed). It loads bundled data and the R split manifest into an in-memory SQLite database and executes `sql/quality_checks.sql` and `sql/portfolio_profile.sql`. Modeling remains in R.
 
 All 12 controls passed: source count, source-row ID uniqueness, missing values, category domains, positive numeric values, outcome counts, split-ID uniqueness, split names, matching in both directions, split sizes, and split outcome balance.
 

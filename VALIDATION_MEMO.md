@@ -9,11 +9,11 @@ Assess a logistic credit classifier against a shallow decision tree and constant
 ## Evidence
 | Area | Executed evidence | Interpretation |
 |---|---|---|
-| Discrimination | Test AUC 0.750; bootstrap interval 0.673–0.817 | Useful sample ranking; material uncertainty |
+| Discrimination | Test AUC 0.750, bootstrap interval 0.673–0.817 | Useful sample ranking, material uncertainty |
 | Probability error | Brier 0.1757 versus baseline 0.2100 | Sample improvement, not population calibration |
 | Decisions | 48/60 bad and 65/140 good credits flagged | 80% recall with substantial false flags |
-| Robustness | Lower logistic Brier in 48/50 development splits | Descriptive consistency; splits overlap |
-| Monitoring | PSI 0.027; designed shift 0.720 | Distribution sensitivity, not proven deterioration |
+| Robustness | Lower logistic Brier in 48/50 development splits | Descriptive consistency, splits overlap |
+| Monitoring | PSI 0.027, designed shift 0.720 | Distribution sensitivity, not proven deterioration |
 | Data controls | 12 SQL checks and five fault-injection tests pass | Basic data and split controls operate as intended |
 
 ## Material limitations and actions

@@ -1,6 +1,6 @@
 # Explaining the credit-risk model
 
-This module adds two complementary explanations for the frozen logistic regression: overall model reliance and an exact decomposition of one score. Run `analysis.R`; it automatically runs `explainability.R`. No additional packages are required.
+This module adds two complementary explanations for the frozen logistic regression: overall model reliance and an exact decomposition of one score. Run `analysis.R`. It automatically runs `explainability.R`. No additional packages are required.
 
 ![Explainability](results/explainability.png)
 

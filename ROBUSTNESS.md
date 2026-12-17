@@ -16,4 +16,4 @@ Logistic regression has a lower Brier score than the tree in **48 of 50** paired
 
 The distributions show sensitivity to training and validation composition. The splits overlap, so the runs are not independent observations: percentile ranges are **not confidence intervals**, and the win count is **not a significance test**. The diagnostic reuses development data previously involved in model selection. It is descriptive evidence, not a new external validation. It does not assess time drift, population calibration, or decision-threshold stability.
 
-Outputs: `results/robustness_runs.csv` contains all 150 model/run rows; `results/robustness_summary.csv` contains aggregates; `results/robustness.png` is the R-generated graphic. Assertions check split separation, original-test exclusion, convergence, complete results, and metric bounds.
+Outputs: `results/robustness_runs.csv` contains all 150 model/run rows, `results/robustness_summary.csv` contains aggregates, and `results/robustness.png` is the R-generated graphic. Assertions check split separation, original-test exclusion, convergence, complete results, and metric bounds.

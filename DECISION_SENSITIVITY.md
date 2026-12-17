@@ -30,4 +30,4 @@ Threshold selection and displayed metrics use the same validation sample, making
 
 ## Outputs and checks
 
-`results/decision_sensitivity.csv` stores the five policies; `results/validation_policy_curve.csv` stores every candidate flag set. `results/decision_sensitivity.png` is generated in R. Assertions verify that optimized cost never exceeds flag-all or flag-none cost, flags reconcile to their components, and higher missed-bad costs do not increase missed cases in these selected policies.
+`results/decision_sensitivity.csv` stores the five policies, and `results/validation_policy_curve.csv` stores every candidate flag set. `results/decision_sensitivity.png` is generated in R. Assertions verify that optimized cost never exceeds flag-all or flag-none cost, flags reconcile to their components, and higher missed-bad costs do not increase missed cases in these selected policies.
